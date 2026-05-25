@@ -2,14 +2,13 @@
 #date: 22/5/2026
 
 students = []
-print("collage management system")
+print("college management system")
 
 def menu ():
     print("1. Register student")
     print("2. view student")
     print("3. update student")
     print("4. delete student")
-    print("3. Exit the program")
     print( "5.exit the program")
 
 
@@ -53,23 +52,36 @@ def view_student():
 def update_student():
     print("====================")
     print("update student")
+    print("====================")
+
     student_id = input("enter student id you want to update:")
+
     for student in students:
         if student["student_id"] == student_id:
+
             print("leave blank if you don't want to update")
+
             new_name = input("enter new name:")
             new_phone = input("enter new phone:")
             new_course = input("enter new course:")
             new_shift = input("enter new shift:")
-        if new_name!="":
-            student["name"] = new_name
-        if new_phone!="":
-            student["phone"] = new_phone
-        if new_course!="":
-            student["course"] = new_course
-        if new_shift!="":
-            student["shift"] = new_shift
-        print("student has been updated successfully")
+
+            if new_name != "":
+                student["name"] = new_name
+
+            if new_phone != "":
+                student["phone"] = new_phone
+
+            if new_course != "":
+                student["course"] = new_course
+
+            if new_shift != "":
+                student["shift"] = new_shift
+
+            print("student has been updated successfully")
+            return
+
+    print("student not found")
 
 
 

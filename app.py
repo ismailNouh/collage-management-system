@@ -1,45 +1,61 @@
-#name:ismail Nouh  Hudhuun
-#date: 22/5/2026
+# name: Ismail Nouh Hudhuun
+# date: 22/5/2026
+"""College management system: a console program for student records."""
 
-students = []
-print("college management system")
+from database import StudentDatabase
 
-def menu ():
-    print("1. Register student")
-    print("2. view student")
+LINE = "===================="
+
+
+def print_title(title):
+    print(LINE)
+    print(title)
+    print(LINE)
+
+
+def ask_required(prompt):
+    """Ask until the user types something other than spaces."""
+    while True:
+        value = input(prompt).strip()
+        if value:
+            return value
+        print("this field is required")
+
+
+def menu():
+    print("1. register student")
+    print("2. view students")
     print("3. update student")
     print("4. delete student")
-    print( "5.exit the program")
+    print("5. exit the program")
 
 
-
-
-def  register_student():
-    print("====================")
-    print("student registration")
-    print("===================")
-    student_id= input("enter student id:")
-    name = input("enter student name:")
-    phone = input("enter student phone:")
-    course = input("enter the course:")
-    shift = input("enter the shift:")
+def register_student(database):
+    print_title("student registration")
+    student_id = ask_required("enter student id: ")
+    if database.get(student_id):
+        print("a student with this id already exists")
+        return
 
     student = {
         "student_id": student_id,
-        "name": name,
-        "phone": phone,
-        "course": course,
-        "shift": shift
+        "name": ask_required("enter student name: "),
+        "phone": ask_required("enter student phone: "),
+        "course": ask_required("enter the course: "),
+        "shift": ask_required("enter the shift: "),
     }
-    students.append(student)
-    print("student registered successfully")
+    if database.add(student):
+        print("student registered successfully")
+    else:
+        print("a student with this id already exists")
 
 
-
-def view_student():
-    print("====================")
-    print("All student")
-    print("====================")
+def view_students(database):
+    print_title("all students")
+    students = database.list_all()
+    if not students:
+        print("no students registered yet")
+        return
 
     for student in students:
         print(f"student id: {student['student_id']}")
@@ -47,74 +63,64 @@ def view_student():
         print(f"phone: {student['phone']}")
         print(f"course: {student['course']}")
         print(f"shift: {student['shift']}")
-        print("====================")
+        print(LINE)
 
-def update_student():
-    print("====================")
-    print("update student")
-    print("====================")
 
-    student_id = input("enter student id you want to update:")
+def update_student(database):
+    print_title("update student")
+    student = database.get(input("enter student id you want to update: ").strip())
+    if student is None:
+        print("student not found")
+        return
 
-    for student in students:
-        if student["student_id"] == student_id:
+    print("leave blank if you don't want to update")
+    for field in ("name", "phone", "course", "shift"):
+        new_value = input(f"enter new {field}: ").strip()
+        if new_value:
+            student[field] = new_value
 
-            print("leave blank if you don't want to update")
+    database.update(student)
+    print("student has been updated successfully")
 
-            new_name = input("enter new name:")
-            new_phone = input("enter new phone:")
-            new_course = input("enter new course:")
-            new_shift = input("enter new shift:")
 
-            if new_name != "":
-                student["name"] = new_name
+def delete_student(database):
+    print_title("delete student")
+    student = database.get(input("enter student id you want to delete: ").strip())
+    if student is None:
+        print("student not found")
+        return
 
-            if new_phone != "":
-                student["phone"] = new_phone
+    answer = input(f"delete {student['name']} permanently? (yes/no): ")
+    if answer.strip().lower() not in ("yes", "y"):
+        print("student was not deleted")
+        return
 
-            if new_course != "":
-                student["course"] = new_course
+    database.delete(student["student_id"])
+    print("student has been deleted successfully")
 
-            if new_shift != "":
-                student["shift"] = new_shift
 
-            print("student has been updated successfully")
+def run(database):
+    actions = {
+        "1": register_student,
+        "2": view_students,
+        "3": update_student,
+        "4": delete_student,
+    }
+    print("college management system")
+    while True:
+        menu()
+        choice = input("enter your choice 1-5: ").strip()
+        if choice == "5":
+            print("exit the program")
             return
-
-    print("student not found")
-
-
-
-
-
-def delete_student():
-    print("====================")
-    print("delete student")
-    print("====================")
-    student_id = input("enter student id you want to delete:")
-    for student in students:
-        if student["student_id"] == student_id:
-            students.remove(student)
-            print("student has been deleted successfully")
+        if choice in actions:
+            actions[choice](database)
+        else:
+            print("you can only choose 1-5")
 
 
-
-while True:
-    menu()
-    choice = int(input("enter your choice 1-5:"))
-
-    if choice == 1:
-        register_student()
-    elif choice == 2:
-        view_student()
-    elif choice == 3:
-        update_student()
-    elif choice == 4:
-        delete_student()
-    elif choice == 5:
-        print("exit the program")
-        break
-    else:
-        print("you can only choose 1-5")
-
-
+if __name__ == "__main__":
+    try:
+        run(StudentDatabase())
+    except (KeyboardInterrupt, EOFError):
+        print("\nexit the program")
